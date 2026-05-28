@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tom & Jerry with Hands and Legs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1a103c 0%, #05030a 100%);
+            font-family: sans-serif;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            z-index: 10;
+            color: #ffffff;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(45deg, #ff9f1c, #00f5d4);
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        p { color: #a19db9; font-size: 0.9rem; }
+    </style>
+    
+    <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+
+    <script>
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x05030a, 0.05);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 3, 8);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.body.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(ambientLight);
+
+        const studioLight = new THREE.DirectionalLight(0xffffff, 1.3);
+        studioLight.position.set(5, 10, 6);
+        studioLight.castShadow = true;
+        scene.add(studioLight);
+
+        const tom = new THREE.Group();
+        const jerry = new THREE.Group();
+        scene.add(tom);
+        scene.add(jerry);
+
+        const tomGrey = new THREE.MeshPhongMaterial({ color: 0x4a5568, shininess: 30 });
+        const tomWhite = new THREE.MeshPhongMaterial({ color: 0xf7fafc, shininess: 20 });
+        const jerryBrown = new THREE.MeshPhongMaterial({ color: 0xb57c55, shininess: 15 });
+        const jerryPink = new THREE.MeshPhongMaterial({ color: 0xffb7b2, shininess: 10 });
+        const eyeYellow = new THREE.MeshPhongMaterial({ color: 0xffde43 });
+        const blackMat = new THREE.MeshPhongMaterial({ color: 0x1a202c });
+
+        tom.position.set(-1.8, 0, 0);
+
+        // Head setup
+        const tomHead = new THREE.Mesh(new THREE.SphereGeometry(0.65, 32, 32), tomGrey);
+        tomHead.position.y = 1.2;
+        tomHead.scale.set(1.1, 0.95, 1);
+        tom.add(tomHead);
+
+        const tomMuzzleL = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), tomWhite);
+        tomMuzzleL.position.set(-0.15, -0.15, 0.48);
+        const tomMuzzleR = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), tomWhite);
+        tomMuzzleR.position.set(0.16, -0.15, 0.48);
+        tomHead.add(tomMuzzleL, tomMuzzleR);
+
+        const tNose = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), jerryPink);
+        tNose.position.set(0, -0.02, 0.65);
+        tomHead.add(tNose);
+
+        const tEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), eyeYellow);
+        tEyeL.position.set(-0.18, 0.2, 0.45);
+        tEyeL.scale.set(0.8, 1.4, 0.5);
+        const tPupilL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), blackMat);
+        tPupilL.position.set(-0.16, 0.2, 0.55);
+        tomHead.add(tEyeL, tPupilL);
+
+        const tEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), eyeYellow);
+        tEyeR.position.set(0.18, 0.2, 0.45);
+        tEyeR.scale.set(0.8, 1.4, 0.5);
+        const tPupilR = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), blackMat);
+        tPupilR.position.set(0.16, 0.2, 0.55);
+        tomHead.add(tEyeR, tPupilR);
+
+        const tomEarL = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 4), tomGrey);
+        tomEarL.position.set(-0.4, 0.6, 0);
+        tomEarL.rotation.z = 0.4;
+        const tomEarR = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 4), tomGrey);
+        tomEarR.position.set(0.4, 0.6, 0);
+        tomEarR.rotation.z = -0.4;
+        tomHead.add(tomEarL, tomEarR);
+
+        const tBody = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 1.4, 32), tomGrey);
+        tBody.position.y = 0.2;
+        tom.add(tBody);
+
+        const tTummy = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 32), tomWhite);
+        tTummy.position.set(0, 0.2, 0.18);
+        tTummy.scale.set(0.8, 1.2, 0.5);
+        tom.add(tTummy);
+
+        const tArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.7, 16), tomGrey);
+        tArmL.position.set(-0.45, 0.5, 0.1);
+        tArmL.rotation.z = 0.5; // Angled out
+        const tHandL = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), tomWhite);
+        tHandL.position.set(-0.62, 0.2, 0.1);
+        tom.add(tArmL, tHandL);
+
+        const tArmR = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.7, 16), tomGrey);
+        tArmR.position.set(0.45, 0.5, 0.1);
+        tArmR.rotation.z = -0.5;
+        const tHandR = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), tomWhite);
+        tHandR.position.set(0.62, 0.2, 0.1);
+        tom.add(tArmR, tHandR);
+
+        const tLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.6, 16), tomGrey);
+        tLegL.position.set(-0.2, -0.6, 0);
+        const tFootL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.3), tomWhite);
+        tFootL.position.set(-0.2, -0.9, 0.1);
+        tom.add(tLegL, tFootL);
+
+        const tLegR = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.6, 16), tomGrey);
+        tLegR.position.set(0.2, -0.6, 0);
+        const tFootR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.3), tomWhite);
+        tFootR.position.set(0.2, -0.9, 0.1);
+        tom.add(tLegR, tFootR);
+
+        jerry.position.set(1.8, -0.5, 0.8);
+
+        const jHead = new THREE.Mesh(new THREE.SphereGeometry(0.35, 32, 32), jerryBrown);
+        jHead.position.y = 0.6;
+        jerry.add(jHead);
+
+        const jEarL = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), jerryBrown);
+        jEarL.position.set(-0.28, 0.28, -0.05);
+        jEarL.scale.set(1, 1, 0.15);
+        jHead.add(jEarL);
+
+        const jEarR = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), jerryBrown);
+        jEarR.position.set(0.28, 0.28, -0.05);
+        jEarR.scale.set(1, 1, 0.15);
+        jHead.add(jEarR);
+
+        const jMuzzle = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), jerryBrown);
+        jMuzzle.position.set(0, -0.06, 0.25);
+        jMuzzle.scale.set(1.2, 1, 1.3);
+        const jNose = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 16), blackMat);
+        jNose.position.set(0, -0.02, 0.38);
+        jHead.add(jMuzzle, jNose);
+
+        const jEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), tomWhite);
+        jEyeL.position.set(-0.08, 0.1, 0.25);
+        jEyeL.scale.set(0.6, 1.1, 0.4);
+        const jPupilL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), blackMat);
+        jPupilL.position.set(-0.08, 0.1, 0.29);
+        jHead.add(jEyeL, jPupilL);
+
+        const jEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), tomWhite);
+        jEyeR.position.set(0.08, 0.1, 0.25);
+        jEyeR.scale.set(0.6, 1.1, 0.4);
+        const jPupilR = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), blackMat);
+        jPupilR.position.set(0.08, 0.1, 0.29);
+        jHead.add(jEyeR, jPupilR);
+
+        // Body
+        const jBody = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 0.6, 32), jerryBrown);
+        jBody.position.y = 0.15;
+        jerry.add(jBody);
+
+        const jArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.3, 16), jerryBrown);
+        jArmL.position.set(-0.22, 0.3, 0.1);
+        jArmL.rotation.z = 0.8;
+        jerry.add(jArmL);
+
+        const jArmR = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.3, 16), jerryBrown);
+        jArmR.position.set(0.22, 0.3, 0.1);
+        jArmR.rotation.z = -0.8;
+        jerry.add(jArmR);
+
+        const jLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.25, 16), jerryBrown);
+        jLegL.position.set(-0.1, -0.2, 0);
+        const jFootL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.15), jerryPink);
+        jFootL.position.set(-0.1, -0.32, 0.05);
+        jerry.add(jLegL, jFootL);
+
+        const jLegR = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.25, 16), jerryBrown);
+        jLegR.position.set(0.1, -0.2, 0);
+        const jFootR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.15), jerryPink);
+        jFootR.position.set(0.1, -0.32, 0.05);
+        jerry.add(jLegR, jFootR);
+
+        const floorGeo = new THREE.PlaneGeometry(25, 25);
+        const floorMat = new THREE.MeshStandardMaterial({ color: 0x141124, roughness: 0.4 });
+        const floor = new THREE.Mesh(floorGeo, floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -0.9;
+        scene.add(floor);
+
+        const gridHelper = new THREE.GridHelper(20, 20, 0x4a5568, 0x2d3748);
+        gridHelper.position.y = -0.89;
+        scene.add(gridHelper);
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            const radius = 2.5;
+            const speed = 2.0;
+            jerry.position.x = Math.cos(time * speed) * radius;
+            jerry.position.z = Math.sin(time * speed) * radius;
+            jerry.rotation.y = -(time * speed) + Math.PI / 2;
+            
+            jerry.position.y = -0.55 + Math.abs(Math.sin(time * 10)) * 0.15;
+
+            jArmL.rotation.x = Math.sin(time * 15) * 0.8;
+            jArmR.rotation.x = -Math.sin(time * 15) * 0.8;
+
+            tomHead.lookAt(jerry.position);
+
+            tom.position.y = 0.0 + Math.sin(time * 2) * 0.03;
+            tArmL.rotation.x = Math.cos(time * 3) * 0.2;
+            tArmR.rotation.x = Math.sin(time * 3) * 0.2;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Lamp</title>
+<style>
+    body{
+  margin:0;
+  overflow:hidden;
+}
+</style>
+</head>
+<body>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+
+<script>
+    const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x111111);
+
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+const renderer = new THREE.WebGLRenderer({
+ antialias:true
+});
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+document.body.appendChild(renderer.domElement);
+
+
+// Lamp Body
+const lampGeometry = new THREE.CylinderGeometry(1,1,2,32);
+
+const lampMaterial = new THREE.MeshStandardMaterial({
+ color:0x8b4513,
+ metalness:1,
+ roughness:0.3
+});
+
+const lamp = new THREE.Mesh(
+ lampGeometry,
+ lampMaterial
+);
+
+scene.add(lamp);
+
+
+// Light
+const light = new THREE.PointLight(
+ 0xffaa33,
+ 2,
+ 20
+);
+
+light.position.set(0,2,2);
+
+scene.add(light);
+
+
+// Ambient Light
+const ambient = new THREE.AmbientLight(
+ 0xffffff,
+ 0.3
+);
+
+scene.add(ambient);
+
+
+// Camera Position
+camera.position.z = 5;
+
+
+// Mouse Click ON/OFF
+let isOn = true;
+
+window.addEventListener("click",()=>{
+
+ if(isOn){
+   light.intensity = 0;
+ }else{
+   light.intensity = 2;
+ }
+
+ isOn = !isOn;
+
+});
+
+
+// Animation
+function animate(){
+
+ requestAnimationFrame(animate);
+
+ lamp.rotation.y += 0.01;
+
+ light.intensity = 1.5 + Math.sin(Date.now()*0.01);
+
+ camera.position.x =
+ Math.sin(Date.now()*0.0005)*1;
+
+ renderer.render(scene,camera);
+}
+
+animate();
+</script>
+
+</body>
+</html>
